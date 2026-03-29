@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "The Lightbox — Google Photos Cleanup",
+  "version": "0.1.0",
+  "description": "AI-powered Google Photos library cleanup with local analysis",
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": [
+    "https://photos.google.com/*",
+    "http://localhost:8787/*",
+    "http://127.0.0.1:8787/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://photos.google.com/*"],
+      "js": ["content.js"],
+      "css": ["overlay.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "icons": {}
+}

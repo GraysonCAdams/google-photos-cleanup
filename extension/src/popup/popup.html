@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <!-- Header -->
+    <div class="popup-header">
+      <h1 class="popup-wordmark">The <span>Lightbox</span></h1>
+      <div class="connection-dot" id="connection-dot" title="Backend disconnected"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="popup-stats" id="stats-area">
+      <div class="hero-number" id="scanned-count">—</div>
+      <div class="hero-label">photos scanned</div>
+
+      <div class="breakdown-bar" id="breakdown-bar">
+        <div class="bar-segment bar-segment--delete" id="bar-delete" style="width: 0%"></div>
+        <div class="bar-segment bar-segment--maybe" id="bar-maybe" style="width: 0%"></div>
+        <div class="bar-segment bar-segment--keep" id="bar-keep" style="width: 0%"></div>
+      </div>
+
+      <div class="breakdown-legend">
+        <span class="legend-item"><span class="legend-dot legend-dot--delete"></span><span id="delete-count">0</span> delete</span>
+        <span class="legend-item"><span class="legend-dot legend-dot--maybe"></span><span id="maybe-count">0</span> maybe</span>
+        <span class="legend-item"><span class="legend-dot legend-dot--keep"></span><span id="keep-count">0</span> keep</span>
+      </div>
+    </div>
+
+    <!-- Scan Progress -->
+    <div class="scan-progress" id="scan-progress" style="display: none;">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-text" id="progress-text">Scanning...</div>
+    </div>
+
+    <!-- Actions -->
+    <div class="popup-actions">
+      <button class="action-btn action-btn--primary" id="scan-btn">
+        Scan Library
+      </button>
+      <button class="action-btn action-btn--secondary" id="dashboard-btn">
+        Open Dashboard
+      </button>
+      <button class="action-btn action-btn--danger" id="delete-btn" style="display: none;">
+        Delete Marked
+      </button>
+    </div>
+
+    <!-- Status -->
+    <div class="popup-status" id="status-text">
+      Waiting for Google Photos...
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

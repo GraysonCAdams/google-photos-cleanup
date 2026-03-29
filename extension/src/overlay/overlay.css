@@ -1,0 +1,53 @@
+/* ── Google Photos overlay badges ──
+   Injected into photos.google.com by content script.
+   Minimal footprint to avoid clashing with Google's UI. */
+
+.gpc-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  animation: gpc-fade-in 0.15s ease forwards;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  line-height: 1;
+}
+
+@keyframes gpc-fade-in {
+  to { opacity: 1; }
+}
+
+.gpc-badge--delete {
+  background: rgba(196, 64, 64, 0.88);
+  color: #fff;
+  border: 1px solid rgba(196, 64, 64, 0.5);
+}
+
+.gpc-badge--maybe {
+  background: rgba(196, 152, 64, 0.88);
+  color: #fff;
+  border: 1px solid rgba(196, 152, 64, 0.5);
+}
+
+.gpc-badge--keep {
+  background: rgba(90, 154, 90, 0.88);
+  color: #fff;
+  border: 1px solid rgba(90, 154, 90, 0.5);
+}
+
+.gpc-badge--duplicate {
+  background: rgba(90, 122, 154, 0.88);
+  color: #fff;
+  border: 1px solid rgba(90, 122, 154, 0.5);
+}
