@@ -54,9 +54,14 @@ async def startup():
 
 @app.get("/api/health")
 async def health():
-    import torch
-    gpu_available = torch.backends.mps.is_available() if hasattr(torch.backends, "mps") else False
-    return {"status": "ok", "gpu": "mps" if gpu_available else "cpu"}
+    gpu = "cpu"
+    try:
+        import torch
+        if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+            gpu = "mps"
+    except ImportError:
+        pass
+    return {"status": "ok", "gpu": gpu}
 
 
 @app.get("/api/health/basic")
@@ -168,10 +173,10 @@ async def photos_list(
 
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {
-        "request": request,
-        "stats": get_stats(),
-    })
+    return templates.TemplateResponse(
+        request=request, name="dashboard.html",
+        context={"stats": get_stats()},
+    )
 
 
 @app.get("/dashboard/partials/grid", response_class=HTMLResponse)
@@ -184,41 +189,38 @@ async def dashboard_grid(
     sort_dir: str = "asc",
 ):
     photos = get_photos(classification, limit, offset, sort_by, sort_dir)
-    return templates.TemplateResponse("partials/photo_grid.html", {
-        "request": request,
-        "photos": photos,
-        "offset": offset,
-        "limit": limit,
-        "classification": classification,
-        "sort_by": sort_by,
-        "sort_dir": sort_dir,
-    })
+    return templates.TemplateResponse(
+        request=request, name="partials/photo_grid.html",
+        context={
+            "photos": photos, "offset": offset, "limit": limit,
+            "classification": classification, "sort_by": sort_by, "sort_dir": sort_dir,
+        },
+    )
 
 
 @app.get("/dashboard/partials/stats", response_class=HTMLResponse)
 async def dashboard_stats(request: Request):
-    return templates.TemplateResponse("partials/stats.html", {
-        "request": request,
-        "stats": get_stats(),
-    })
+    return templates.TemplateResponse(
+        request=request, name="partials/stats.html",
+        context={"stats": get_stats()},
+    )
 
 
 @app.get("/dashboard/photo/{media_key}", response_class=HTMLResponse)
 async def dashboard_photo_detail(request: Request, media_key: str):
     photo = get_photo(media_key)
-    return templates.TemplateResponse("partials/photo_detail.html", {
-        "request": request,
-        "photo": photo,
-    })
+    return templates.TemplateResponse(
+        request=request, name="partials/photo_detail.html",
+        context={"photo": photo},
+    )
 
 
 @app.get("/dashboard/duplicates", response_class=HTMLResponse)
 async def dashboard_duplicates(request: Request):
-    return templates.TemplateResponse("duplicates.html", {
-        "request": request,
-        "groups": get_duplicate_groups(),
-        "stats": get_stats(),
-    })
+    return templates.TemplateResponse(
+        request=request, name="duplicates.html",
+        context={"groups": get_duplicate_groups(), "stats": get_stats()},
+    )
 
 
 # ── CLI ────────────────────────────────────────────────────────

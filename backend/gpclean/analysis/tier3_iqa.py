@@ -99,6 +99,7 @@ def score_single(image_data: bytes) -> dict[str, float | None]:
 
     Returns {'topiq_score': float|None, 'nima_score': float|None}.
     """
+    _ensure_torch()
     tensor = _image_to_tensor(image_data)
     if tensor is None:
         return {"topiq_score": None, "nima_score": None}
