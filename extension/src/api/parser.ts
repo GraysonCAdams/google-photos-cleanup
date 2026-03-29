@@ -29,7 +29,9 @@ export function parseLibraryTimelinePage(data: any): LibraryPage {
     }
   }
 
-  const nextPageId = data[1] || undefined;
+  // data[1] is the pagination cursor; log it for debugging
+  const rawNextPage = data[1];
+  const nextPageId = rawNextPage || undefined;
 
   return { items, nextPageId };
 }

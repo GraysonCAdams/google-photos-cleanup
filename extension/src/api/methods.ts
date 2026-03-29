@@ -7,6 +7,15 @@ import type { GPTokens, LibraryPage, MediaItem } from '../types';
 import { makeApiRequest } from './batchexecute';
 import { parseLibraryTimelinePage, parseBulkMediaInfo } from './parser';
 
+const LOG_URL = 'http://localhost:8787/api/log';
+function sendLog(level: string, message: string, data?: unknown) {
+  fetch(LOG_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ level, message, data }),
+  }).catch(() => {});
+}
+
 const RPC = {
   GET_LIBRARY_BY_DATE: 'lcxiM',
   BATCH_MEDIA_INFO: 'EWgK9e',
@@ -26,9 +35,33 @@ export async function getItemsByTakenDate(
   pageId: string | null = null,
   source: number = 1,
 ): Promise<LibraryPage> {
-  const requestData = [pageId, null, null, null, source, null, null, pageSize];
+  // Format per xob0t/Google-Photos-Toolkit:
+  // [pageId, timestamp, pageSize, null, 1, sourceCode]
+  const requestData = [pageId, null, pageSize, null, 1, source];
   const raw = await makeApiRequest(tokens, RPC.GET_LIBRARY_BY_DATE, requestData);
-  return parseLibraryTimelinePage(raw);
+
+  // Log raw response structure for debugging
+  const rawStr = JSON.stringify(raw);
+  sendLog('info', 'getItemsByTakenDate raw response', {
+    type: typeof raw,
+    isArray: Array.isArray(raw),
+    topLevelKeys: Array.isArray(raw) ? raw.length : (raw ? Object.keys(raw) : 'null'),
+    firstElement: Array.isArray(raw) && raw[0] ? (Array.isArray(raw[0]) ? `array[${raw[0].length}]` : typeof raw[0]) : 'null',
+    preview: rawStr.substring(0, 1000),
+    totalLength: rawStr.length,
+  });
+
+  const page = parseLibraryTimelinePage(raw);
+  sendLog('info', 'getItemsByTakenDate parsed', {
+    itemCount: page.items.length,
+    hasNextPage: !!page.nextPageId,
+    nextPageIdPreview: page.nextPageId ? String(page.nextPageId).substring(0, 100) : null,
+    rawData1Type: Array.isArray(raw) ? typeof (raw as any[])[1] : 'N/A',
+    rawData1Value: Array.isArray(raw) ? JSON.stringify((raw as any[])[1])?.substring(0, 200) : 'N/A',
+    firstItem: page.items[0] ? { mediaKey: page.items[0].mediaKey, thumb: page.items[0].thumb?.substring(0, 50) } : null,
+  });
+
+  return page;
 }
 
 /**
@@ -37,8 +70,8 @@ export async function getItemsByTakenDate(
  */
 export async function enumerateLibrary(
   tokens: GPTokens,
-  onBatch: (items: MediaItem[], totalSoFar: number) => void | Promise<void>,
-  pageSize: number = 500,
+  onBatch: (items: MediaItem[], totalSoFar: number) => boolean | void | Promise<boolean | void>,
+  pageSize: number = 100,
 ): Promise<number> {
   let pageId: string | null = null;
   let total = 0;
@@ -47,7 +80,8 @@ export async function enumerateLibrary(
     const page = await getItemsByTakenDate(tokens, pageSize, pageId);
     total += page.items.length;
 
-    await onBatch(page.items, total);
+    const cont = await onBatch(page.items, total);
+    if (cont === false) break;
 
     pageId = page.nextPageId || null;
 

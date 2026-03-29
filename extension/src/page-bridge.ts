@@ -15,6 +15,14 @@
         return;
       }
 
+      // Log all available keys for debugging
+      const allKeys = Object.keys(gd);
+      console.log('[gpclean] WIZ_global_data keys:', allKeys);
+      console.log('[gpclean] WIZ_global_data sample:', JSON.stringify(
+        Object.fromEntries(allKeys.slice(0, 20).map(k => [k, typeof gd[k] === 'string' ? gd[k].substring(0, 80) : typeof gd[k]])),
+        null, 2
+      ));
+
       const tokens = {
         at: gd.SNlM0e || '',
         sid: gd.FdrFJe || '',
@@ -22,13 +30,20 @@
         path: gd.eptZe || '',
       };
 
+      console.log('[gpclean] Extracted tokens:', {
+        at: tokens.at ? `${tokens.at.substring(0, 10)}...` : '(empty)',
+        sid: tokens.sid ? `${tokens.sid.substring(0, 10)}...` : '(empty)',
+        bl: tokens.bl || '(empty)',
+        path: tokens.path || '(empty)',
+      });
+
       if (!tokens.at) {
         console.warn('[gpclean] Auth token (SNlM0e) is empty');
         return;
       }
 
       window.postMessage({ type: GP_MSG_TYPE, payload: tokens }, '*');
-      console.log('[gpclean] Tokens extracted successfully');
+      console.log('[gpclean] Tokens posted to content script');
     } catch (e) {
       console.error('[gpclean] Failed to extract tokens:', e);
     }
