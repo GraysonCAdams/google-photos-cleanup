@@ -41,15 +41,51 @@ app.add_middleware(
 # Dashboard templates and static files
 _base = Path(__file__).parent / "dashboard"
 templates = Jinja2Templates(directory=str(_base / "templates"))
+templates.env.globals["max"] = max
+templates.env.globals["min"] = min
 app.mount("/static", StaticFiles(directory=str(_base / "static")), name="static")
+
+
+_log_file = Path(settings.data_dir) / "extension.log"
 
 
 @app.on_event("startup")
 async def startup():
     init_db()
+    _log_file.parent.mkdir(parents=True, exist_ok=True)
+    _log_file.write_text("")  # clear on startup
 
 
 # ── API Endpoints ──────────────────────────────────────────────
+
+
+@app.post("/api/log")
+async def receive_log(request: Request):
+    """Receive log entries from the extension."""
+    import json
+    from datetime import datetime
+    body = await request.json()
+    entries = body if isinstance(body, list) else [body]
+    with open(_log_file, "a") as f:
+        for entry in entries:
+            ts = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+            level = entry.get("level", "info").upper()
+            msg = entry.get("message", "")
+            data = entry.get("data")
+            line = f"[{ts}] {level}: {msg}"
+            if data:
+                line += f" | {json.dumps(data)}"
+            f.write(line + "\n")
+    return {"status": "ok"}
+
+
+@app.get("/api/log")
+async def get_logs(tail: int = 100):
+    """Return recent extension logs."""
+    if not _log_file.exists():
+        return {"logs": []}
+    lines = _log_file.read_text().strip().splitlines()
+    return {"logs": lines[-tail:]}
 
 
 @app.get("/api/health")
@@ -109,13 +145,17 @@ async def analyze_batch_with_thumbnails(request: Request):
     items_data = json.loads(metadata_raw)
     items = [PhotoScore(**i) if "classification" in i else None for i in items_data]
 
-    # Extract thumbnail files
+    # Extract thumbnail files and cache to disk
+    thumb_dir = settings.thumbnail_cache_dir
+    thumb_dir.mkdir(parents=True, exist_ok=True)
     thumbnails: dict[str, bytes] = {}
     for key in form:
         if key.startswith("thumb_"):
             media_key = key[6:]  # strip "thumb_" prefix
             upload = form[key]
-            thumbnails[media_key] = await upload.read()
+            data = await upload.read()
+            thumbnails[media_key] = data
+            (thumb_dir / f"{media_key}.jpg").write_bytes(data)
 
     from .models import PhotoMeta
     photo_metas = [PhotoMeta(**i) for i in items_data]
@@ -130,6 +170,16 @@ async def analyze_batch_with_thumbnails(request: Request):
         batch_size=len(photo_metas),
         processing_time_ms=round(elapsed, 1),
     )
+
+
+@app.get("/api/thumb/{media_key}")
+async def get_thumbnail(media_key: str):
+    """Serve a cached thumbnail."""
+    from fastapi.responses import FileResponse
+    thumb_path = settings.thumbnail_cache_dir / f"{media_key}.jpg"
+    if not thumb_path.exists():
+        return JSONResponse({"error": "thumbnail not found"}, status_code=404)
+    return FileResponse(thumb_path, media_type="image/jpeg")
 
 
 @app.get("/api/photo/{media_key}")

@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     # Server
     host: str = "127.0.0.1"
     port: int = 8787
+    data_dir: Path = Path.home() / ".gpclean"
     db_path: Path = Path.home() / ".gpclean" / "gpclean.db"
     thumbnail_cache_dir: Path = Path.home() / ".gpclean" / "thumbnails"
 
