@@ -1,41 +1,50 @@
-<div class="stats-row">
-  <div class="stat-card stat-card--delete"
-       hx-get="/dashboard/partials/grid"
-       hx-target="#photo-grid-area"
-       hx-swap="innerHTML"
-       hx-vals='{"classification": "delete"}'>
-    <div class="stat-number">{{ "{:,}".format(stats.delete) }}</div>
-    <div class="stat-label">Delete</div>
-    <div class="stat-bar" style="width: {{ (stats.delete / max(stats.total, 1) * 100)|round }}%"></div>
+<div class="summary">
+  <div class="summary-bar-container">
+    <div class="summary-bar">
+      {% if stats.total > 0 %}
+      <div class="summary-segment summary-segment--delete" style="width: {{ (stats.delete / max(stats.total, 1) * 100)|round(1) }}%"></div>
+      <div class="summary-segment summary-segment--maybe" style="width: {{ (stats.maybe / max(stats.total, 1) * 100)|round(1) }}%"></div>
+      <div class="summary-segment summary-segment--keep" style="width: {{ (stats.keep / max(stats.total, 1) * 100)|round(1) }}%"></div>
+      <div class="summary-segment summary-segment--dupe" style="width: {{ (stats.duplicate / max(stats.total, 1) * 100)|round(1) }}%"></div>
+      {% endif %}
+    </div>
   </div>
 
-  <div class="stat-card stat-card--maybe"
-       hx-get="/dashboard/partials/grid"
-       hx-target="#photo-grid-area"
-       hx-swap="innerHTML"
-       hx-vals='{"classification": "maybe"}'>
-    <div class="stat-number">{{ "{:,}".format(stats.maybe) }}</div>
-    <div class="stat-label">Maybe</div>
-    <div class="stat-bar" style="width: {{ (stats.maybe / max(stats.total, 1) * 100)|round }}%"></div>
-  </div>
+  <div class="summary-chips">
+    <button class="summary-chip summary-chip--delete"
+            hx-get="/dashboard/partials/grid"
+            hx-target="#photo-grid-area"
+            hx-swap="innerHTML"
+            hx-vals='{"classification": "delete"}'>
+      <span class="chip-dot"></span>
+      <span class="chip-count">{{ "{:,}".format(stats.delete) }}</span> delete
+    </button>
 
-  <div class="stat-card stat-card--keep"
-       hx-get="/dashboard/partials/grid"
-       hx-target="#photo-grid-area"
-       hx-swap="innerHTML"
-       hx-vals='{"classification": "keep"}'>
-    <div class="stat-number">{{ "{:,}".format(stats.keep) }}</div>
-    <div class="stat-label">Keep</div>
-    <div class="stat-bar" style="width: {{ (stats.keep / max(stats.total, 1) * 100)|round }}%"></div>
-  </div>
+    <button class="summary-chip summary-chip--maybe"
+            hx-get="/dashboard/partials/grid"
+            hx-target="#photo-grid-area"
+            hx-swap="innerHTML"
+            hx-vals='{"classification": "maybe"}'>
+      <span class="chip-dot"></span>
+      <span class="chip-count">{{ "{:,}".format(stats.maybe) }}</span> maybe
+    </button>
 
-  <div class="stat-card stat-card--duplicate"
-       hx-get="/dashboard/partials/grid"
-       hx-target="#photo-grid-area"
-       hx-swap="innerHTML"
-       hx-vals='{"classification": "duplicate"}'>
-    <div class="stat-number">{{ "{:,}".format(stats.duplicate) }}</div>
-    <div class="stat-label">Duplicates</div>
-    <div class="stat-bar" style="width: {{ (stats.duplicate / max(stats.total, 1) * 100)|round }}%"></div>
+    <button class="summary-chip summary-chip--keep"
+            hx-get="/dashboard/partials/grid"
+            hx-target="#photo-grid-area"
+            hx-swap="innerHTML"
+            hx-vals='{"classification": "keep"}'>
+      <span class="chip-dot"></span>
+      <span class="chip-count">{{ "{:,}".format(stats.keep) }}</span> keep
+    </button>
+
+    <button class="summary-chip summary-chip--dupe"
+            hx-get="/dashboard/partials/grid"
+            hx-target="#photo-grid-area"
+            hx-swap="innerHTML"
+            hx-vals='{"classification": "duplicate"}'>
+      <span class="chip-dot"></span>
+      <span class="chip-count">{{ "{:,}".format(stats.duplicate) }}</span> duplicates
+    </button>
   </div>
 </div>

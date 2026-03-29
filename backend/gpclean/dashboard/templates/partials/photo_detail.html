@@ -1,32 +1,34 @@
 {% if photo %}
 <div class="modal-backdrop" data-media-key="{{ photo.media_key }}" onclick="if(event.target===this)closeModal()">
-  <button class="modal-close" onclick="closeModal()">&times;</button>
+  <button class="modal-close" onclick="closeModal()">
+    <span class="material-symbols-outlined">close</span>
+  </button>
 
   <div class="modal">
     <div class="modal-image">
-      {% if photo.thumb_url %}
-      <img src="{{ photo.thumb_url }}=w1200" alt="">
-      {% endif %}
+      <img src="/api/thumb/{{ photo.media_key }}" alt="">
     </div>
 
     <div class="modal-sidebar">
       <!-- Classification -->
       <div>
-        <div class="modal-section-title">Classification</div>
+        <div class="modal-section-title">
+          <span class="material-symbols-outlined">label</span>Classification
+        </div>
         {% set cls = photo.user_override or photo.classification or 'maybe' %}
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <div class="stamp stamp--{{ cls }}" style="position:static;">
+        <div class="classification-display">
+          <div class="badge badge--{{ cls }}">
             {% if cls == 'delete' %}✕{% elif cls == 'keep' %}✓{% elif cls == 'duplicate' %}◎{% else %}?{% endif %}
           </div>
-          <span style="text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--text-secondary);">
-            {{ cls }}
-          </span>
+          <span class="classification-label">{{ cls }}</span>
         </div>
       </div>
 
       <!-- Scores -->
       <div>
-        <div class="modal-section-title">Quality Scores</div>
+        <div class="modal-section-title">
+          <span class="material-symbols-outlined">analytics</span>Quality Scores
+        </div>
 
         {% if photo.blur_score is not none %}
         <div class="score-row">
@@ -77,19 +79,23 @@
 
       <!-- Metadata -->
       <div>
-        <div class="modal-section-title">Metadata</div>
-        <div style="font-size: 0.6875rem; color: var(--text-secondary); line-height: 1.8;">
+        <div class="modal-section-title">
+          <span class="material-symbols-outlined">info</span>Details
+        </div>
+        <div class="meta-list">
           {% if photo.filename %}
-          <div><span style="color: var(--text-tertiary);">File:</span> {{ photo.filename }}</div>
+          <div><span class="meta-key">File:</span> {{ photo.filename }}</div>
           {% endif %}
           {% if photo.res_width and photo.res_height %}
-          <div><span style="color: var(--text-tertiary);">Size:</span> {{ photo.res_width }} &times; {{ photo.res_height }}</div>
+          <div><span class="meta-key">Size:</span> {{ photo.res_width }} &times; {{ photo.res_height }}</div>
           {% endif %}
           {% if photo.timestamp %}
-          <div><span style="color: var(--text-tertiary);">Date:</span> {{ photo.timestamp }}</div>
+          <div><span class="meta-key">Date:</span> {{ photo.timestamp }}</div>
           {% endif %}
           {% if photo.is_favorite %}
-          <div style="color: var(--amber);">&#9733; Favorite</div>
+          <div class="meta-favorite">
+            <span class="material-symbols-outlined">star</span> Favorite
+          </div>
           {% endif %}
         </div>
       </div>
@@ -97,10 +103,10 @@
       <!-- VLM Reason -->
       {% if photo.vlm_reason %}
       <div>
-        <div class="modal-section-title">AI Analysis</div>
-        <div style="font-size: 0.75rem; color: var(--text-secondary); font-style: italic;">
-          "{{ photo.vlm_reason }}"
+        <div class="modal-section-title">
+          <span class="material-symbols-outlined">auto_awesome</span>AI Analysis
         </div>
+        <div class="vlm-reason">{{ photo.vlm_reason }}</div>
       </div>
       {% endif %}
 

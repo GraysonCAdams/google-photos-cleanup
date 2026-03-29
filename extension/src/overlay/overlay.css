@@ -1,53 +1,51 @@
 /* ── Google Photos overlay badges ──
    Injected into photos.google.com by content script.
-   Minimal footprint to avoid clashing with Google's UI. */
+   Material Design 3 pill badges that feel native to Google Photos. */
 
 .gpc-badge {
   position: absolute;
-  top: 5px;
-  left: 5px;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+  top: 6px;
+  left: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
   font-weight: 600;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   z-index: 10;
   pointer-events: none;
   opacity: 0;
-  animation: gpc-fade-in 0.15s ease forwards;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  animation: gpc-fade-in 0.2s cubic-bezier(0.2, 0, 0, 1) forwards;
+  backdrop-filter: blur(8px) saturate(1.5);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
   line-height: 1;
+  letter-spacing: 0.01em;
 }
 
 @keyframes gpc-fade-in {
-  to { opacity: 1; }
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 .gpc-badge--delete {
-  background: rgba(196, 64, 64, 0.88);
+  background: rgba(217, 48, 37, 0.9);
   color: #fff;
-  border: 1px solid rgba(196, 64, 64, 0.5);
 }
 
 .gpc-badge--maybe {
-  background: rgba(196, 152, 64, 0.88);
+  background: rgba(227, 116, 0, 0.88);
   color: #fff;
-  border: 1px solid rgba(196, 152, 64, 0.5);
 }
 
 .gpc-badge--keep {
-  background: rgba(90, 154, 90, 0.88);
+  background: rgba(30, 142, 62, 0.9);
   color: #fff;
-  border: 1px solid rgba(90, 154, 90, 0.5);
 }
 
 .gpc-badge--duplicate {
-  background: rgba(90, 122, 154, 0.88);
+  background: rgba(25, 103, 210, 0.9);
   color: #fff;
-  border: 1px solid rgba(90, 122, 154, 0.5);
 }

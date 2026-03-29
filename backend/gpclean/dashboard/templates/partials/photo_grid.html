@@ -1,24 +1,20 @@
 {% if photos %}
 <div class="photo-grid">
   {% for photo in photos %}
-  <div class="photo-card photo-card--{{ photo.user_override or photo.classification or 'maybe' }}"
+  <div class="photo-card"
        data-media-key="{{ photo.media_key }}"
        style="--i: {{ loop.index0 }}"
        onclick="openPhotoDetail('{{ photo.media_key }}')">
 
     {% set cls = photo.user_override or photo.classification or 'maybe' %}
-    <div class="stamp stamp--{{ cls }}">
+    <div class="badge badge--{{ cls }}">
       {% if cls == 'delete' %}✕{% elif cls == 'keep' %}✓{% elif cls == 'duplicate' %}◎{% else %}?{% endif %}
     </div>
 
-    {% if photo.thumb_url %}
-    <img src="{{ photo.thumb_url }}=w300-h300-c"
+    <img src="/api/thumb/{{ photo.media_key }}"
          alt=""
          loading="lazy"
          decoding="async">
-    {% else %}
-    <img src="" alt="">
-    {% endif %}
 
     {% if photo.combined_score is not none %}
     <div class="score-badge">{{ "%.2f"|format(photo.combined_score) }}</div>
@@ -41,7 +37,7 @@
 
 {% else %}
 <div class="empty-state">
-  <div class="empty-state-icon">&#9673;</div>
+  <span class="material-symbols-outlined empty-state-icon">photo_library</span>
   <div class="empty-state-title">No photos yet</div>
   <div class="empty-state-text">
     Start a scan from the Chrome extension to analyze your Google Photos library.

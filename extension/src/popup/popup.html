@@ -2,19 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" rel="stylesheet">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup">
     <!-- Header -->
     <div class="popup-header">
-      <h1 class="popup-wordmark">The <span>Lightbox</span></h1>
+      <div class="popup-brand">
+        <span class="material-symbols-outlined brand-icon">auto_awesome</span>
+        <span class="brand-text">Photos Cleanup</span>
+      </div>
       <div class="connection-dot" id="connection-dot" title="Backend disconnected"></div>
     </div>
 
     <!-- Stats -->
     <div class="popup-stats" id="stats-area">
-      <div class="hero-number" id="scanned-count">—</div>
+      <div class="hero-number" id="scanned-count">&mdash;</div>
       <div class="hero-label">photos scanned</div>
 
       <div class="breakdown-bar" id="breakdown-bar">
@@ -24,9 +31,18 @@
       </div>
 
       <div class="breakdown-legend">
-        <span class="legend-item"><span class="legend-dot legend-dot--delete"></span><span id="delete-count">0</span> delete</span>
-        <span class="legend-item"><span class="legend-dot legend-dot--maybe"></span><span id="maybe-count">0</span> maybe</span>
-        <span class="legend-item"><span class="legend-dot legend-dot--keep"></span><span id="keep-count">0</span> keep</span>
+        <span class="legend-item">
+          <span class="legend-dot legend-dot--delete"></span>
+          <span id="delete-count">0</span> delete
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot legend-dot--maybe"></span>
+          <span id="maybe-count">0</span> maybe
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot legend-dot--keep"></span>
+          <span id="keep-count">0</span> keep
+        </span>
       </div>
     </div>
 
@@ -41,12 +57,15 @@
     <!-- Actions -->
     <div class="popup-actions">
       <button class="action-btn action-btn--primary" id="scan-btn">
+        <span class="material-symbols-outlined">play_arrow</span>
         Scan Library
       </button>
       <button class="action-btn action-btn--secondary" id="dashboard-btn">
+        <span class="material-symbols-outlined">dashboard</span>
         Open Dashboard
       </button>
       <button class="action-btn action-btn--danger" id="delete-btn" style="display: none;">
+        <span class="material-symbols-outlined">delete_outline</span>
         Delete Marked
       </button>
     </div>
