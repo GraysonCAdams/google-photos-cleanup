@@ -15,6 +15,13 @@ def analyze_tier1(
 
     Returns dict with 'scores', 'classification', and 'reason'.
     """
+    if not image_data:
+        return {
+            "scores": {"blur_score": 0, "exposure_score": 128},
+            "classification": "maybe",
+            "reason": "could not decode image",
+        }
+
     # Decode image from bytes
     arr = np.frombuffer(image_data, dtype=np.uint8)
     img = cv2.imdecode(arr, cv2.IMREAD_COLOR)

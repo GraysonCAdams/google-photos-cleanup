@@ -55,6 +55,18 @@ def find_duplicates_in_batch(
     # Build resolution lookup for new items
     item_lookup = {item.media_key: item for item in items}
 
+    # Merge new hashes into the pool so intra-batch comparison works
+    for media_key, hash_str in new_hashes.items():
+        if media_key not in existing_hashes:
+            item = item_lookup.get(media_key, PhotoMeta(media_key=media_key))
+            existing_hashes[media_key] = {
+                "media_key": media_key,
+                "phash": hash_str,
+                "res_width": item.res_width,
+                "res_height": item.res_height,
+                "is_favorite": item.is_favorite,
+            }
+
     # Find matches: compare each new hash against all known hashes
     for media_key, hash_str in new_hashes.items():
         new_hash = imagehash.hex_to_hash(hash_str)
@@ -66,9 +78,8 @@ def find_duplicates_in_batch(
             distance = new_hash - existing_hash
             if distance <= settings.dedup_max_distance:
                 # Found a duplicate pair
-                group_id = existing_row.get("duplicate_group_id") if isinstance(existing_row, dict) else None
-
                 # Check if existing item already has a group
+                group_id = None
                 with get_db() as conn:
                     row = conn.execute(
                         "SELECT duplicate_group_id FROM photos WHERE media_key = ?",
@@ -76,14 +87,13 @@ def find_duplicates_in_batch(
                     ).fetchone()
                     group_id = row["duplicate_group_id"] if row and row["duplicate_group_id"] else None
 
+                # Also check if we already assigned a group in this batch
+                if not group_id:
+                    existing_result = results.get(existing_key, {})
+                    group_id = existing_result.get("duplicate_group_id")
+
                 if not group_id:
                     group_id = str(uuid.uuid4())[:8]
-                    # Assign group to existing item
-                    with get_db() as conn:
-                        conn.execute(
-                            "UPDATE photos SET duplicate_group_id = ? WHERE media_key = ?",
-                            (group_id, existing_key),
-                        )
 
                 # Determine best in group
                 new_item = item_lookup.get(media_key)
@@ -99,6 +109,19 @@ def find_duplicates_in_batch(
                 else:
                     is_best = new_res > existing_res
 
+                # Update existing item: assign group + best flag
+                with get_db() as conn:
+                    conn.execute(
+                        "UPDATE photos SET duplicate_group_id = ?, is_best_in_group = ? WHERE media_key = ?",
+                        (group_id, not is_best, existing_key),
+                    )
+                # Also update the result for the existing item if it's in this batch
+                if existing_key in results:
+                    results[existing_key]["duplicate_group_id"] = group_id
+                    results[existing_key]["is_best_in_group"] = not is_best
+                    if is_best:
+                        results[existing_key]["classification"] = "duplicate"
+
                 results[media_key] = {
                     "phash": hash_str,
                     "duplicate_group_id": group_id,
@@ -106,15 +129,5 @@ def find_duplicates_in_batch(
                     "classification": "duplicate" if not is_best else None,
                 }
                 break  # One match is enough
-
-    # Also add to existing hashes for intra-batch comparison
-    for media_key, hash_str in new_hashes.items():
-        existing_hashes[media_key] = {
-            "media_key": media_key,
-            "phash": hash_str,
-            "res_width": item_lookup.get(media_key, PhotoMeta(media_key=media_key)).res_width,
-            "res_height": item_lookup.get(media_key, PhotoMeta(media_key=media_key)).res_height,
-            "is_favorite": item_lookup.get(media_key, PhotoMeta(media_key=media_key)).is_favorite,
-        }
 
     return results
