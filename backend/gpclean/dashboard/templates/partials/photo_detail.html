@@ -1,0 +1,128 @@
+{% if photo %}
+<div class="modal-backdrop" data-media-key="{{ photo.media_key }}" onclick="if(event.target===this)closeModal()">
+  <button class="modal-close" onclick="closeModal()">&times;</button>
+
+  <div class="modal">
+    <div class="modal-image">
+      {% if photo.thumb_url %}
+      <img src="{{ photo.thumb_url }}=w1200" alt="">
+      {% endif %}
+    </div>
+
+    <div class="modal-sidebar">
+      <!-- Classification -->
+      <div>
+        <div class="modal-section-title">Classification</div>
+        {% set cls = photo.user_override or photo.classification or 'maybe' %}
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div class="stamp stamp--{{ cls }}" style="position:static;">
+            {% if cls == 'delete' %}✕{% elif cls == 'keep' %}✓{% elif cls == 'duplicate' %}◎{% else %}?{% endif %}
+          </div>
+          <span style="text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--text-secondary);">
+            {{ cls }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Scores -->
+      <div>
+        <div class="modal-section-title">Quality Scores</div>
+
+        {% if photo.blur_score is not none %}
+        <div class="score-row">
+          <span class="score-label">Blur</span>
+          <div class="score-bar-track">
+            {% set blur_pct = [photo.blur_score / 200 * 100, 100]|min %}
+            <div class="score-bar-fill {% if blur_pct > 50 %}score-bar-fill--good{% elif blur_pct > 25 %}score-bar-fill--mid{% else %}score-bar-fill--bad{% endif %}"
+                 style="width: {{ blur_pct }}%"></div>
+          </div>
+          <span class="score-value">{{ "%.0f"|format(photo.blur_score) }}</span>
+        </div>
+        {% endif %}
+
+        {% if photo.topiq_score is not none %}
+        <div class="score-row">
+          <span class="score-label">TOPIQ</span>
+          <div class="score-bar-track">
+            <div class="score-bar-fill {% if photo.topiq_score > 0.6 %}score-bar-fill--good{% elif photo.topiq_score > 0.3 %}score-bar-fill--mid{% else %}score-bar-fill--bad{% endif %}"
+                 style="width: {{ photo.topiq_score * 100 }}%"></div>
+          </div>
+          <span class="score-value">{{ "%.2f"|format(photo.topiq_score) }}</span>
+        </div>
+        {% endif %}
+
+        {% if photo.nima_score is not none %}
+        <div class="score-row">
+          <span class="score-label">NIMA</span>
+          <div class="score-bar-track">
+            <div class="score-bar-fill {% if photo.nima_score > 6 %}score-bar-fill--good{% elif photo.nima_score > 4 %}score-bar-fill--mid{% else %}score-bar-fill--bad{% endif %}"
+                 style="width: {{ photo.nima_score * 10 }}%"></div>
+          </div>
+          <span class="score-value">{{ "%.1f"|format(photo.nima_score) }}</span>
+        </div>
+        {% endif %}
+
+        {% if photo.exposure_score is not none %}
+        <div class="score-row">
+          <span class="score-label">Exposure</span>
+          <div class="score-bar-track">
+            {% set exp_quality = 100 - ([((photo.exposure_score - 128)|abs) / 128 * 100, 100]|min) %}
+            <div class="score-bar-fill {% if exp_quality > 60 %}score-bar-fill--good{% elif exp_quality > 30 %}score-bar-fill--mid{% else %}score-bar-fill--bad{% endif %}"
+                 style="width: {{ exp_quality }}%"></div>
+          </div>
+          <span class="score-value">{{ "%.0f"|format(photo.exposure_score) }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Metadata -->
+      <div>
+        <div class="modal-section-title">Metadata</div>
+        <div style="font-size: 0.6875rem; color: var(--text-secondary); line-height: 1.8;">
+          {% if photo.filename %}
+          <div><span style="color: var(--text-tertiary);">File:</span> {{ photo.filename }}</div>
+          {% endif %}
+          {% if photo.res_width and photo.res_height %}
+          <div><span style="color: var(--text-tertiary);">Size:</span> {{ photo.res_width }} &times; {{ photo.res_height }}</div>
+          {% endif %}
+          {% if photo.timestamp %}
+          <div><span style="color: var(--text-tertiary);">Date:</span> {{ photo.timestamp }}</div>
+          {% endif %}
+          {% if photo.is_favorite %}
+          <div style="color: var(--amber);">&#9733; Favorite</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- VLM Reason -->
+      {% if photo.vlm_reason %}
+      <div>
+        <div class="modal-section-title">AI Analysis</div>
+        <div style="font-size: 0.75rem; color: var(--text-secondary); font-style: italic;">
+          "{{ photo.vlm_reason }}"
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Decision Buttons -->
+      <div class="decision-row">
+        <button class="decision-btn decision-btn--delete {% if (photo.user_override or photo.classification) == 'delete' %}active{% endif %}"
+                onclick="overrideDecision('{{ photo.media_key }}', 'delete')">
+          ✕ Delete
+          <span class="decision-shortcut">D</span>
+        </button>
+        <button class="decision-btn decision-btn--maybe"
+                onclick="closeModal()">
+          ? Maybe
+          <span class="decision-shortcut">M</span>
+        </button>
+        <button class="decision-btn decision-btn--keep {% if (photo.user_override or photo.classification) == 'keep' %}active{% endif %}"
+                onclick="overrideDecision('{{ photo.media_key }}', 'keep')">
+          ✓ Keep
+          <span class="decision-shortcut">K</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Lightbox — gpclean</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <h1 class="wordmark">The <span>Lightbox</span></h1>
+      <div class="header-meta">
+        <span class="count">{{ "{:,}".format(stats.total) }}</span> scanned
+        &nbsp;&middot;&nbsp;
+        <span class="count">{{ "{:,}".format(stats.classified) }}</span> classified
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <div id="stats-area"
+         hx-get="/dashboard/partials/stats"
+         hx-trigger="photoUpdated from:body"
+         hx-swap="innerHTML">
+      {% include "partials/stats.html" %}
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <button class="filter-btn active"
+              hx-get="/dashboard/partials/grid"
+              hx-target="#photo-grid-area"
+              hx-swap="innerHTML"
+              hx-vals='{"classification": ""}'
+              onclick="setActiveFilter(this)">All</button>
+      <button class="filter-btn"
+              hx-get="/dashboard/partials/grid"
+              hx-target="#photo-grid-area"
+              hx-swap="innerHTML"
+              hx-vals='{"classification": "delete"}'
+              onclick="setActiveFilter(this)">Delete</button>
+      <button class="filter-btn"
+              hx-get="/dashboard/partials/grid"
+              hx-target="#photo-grid-area"
+              hx-swap="innerHTML"
+              hx-vals='{"classification": "maybe"}'
+              onclick="setActiveFilter(this)">Maybe</button>
+      <button class="filter-btn"
+              hx-get="/dashboard/partials/grid"
+              hx-target="#photo-grid-area"
+              hx-swap="innerHTML"
+              hx-vals='{"classification": "keep"}'
+              onclick="setActiveFilter(this)">Keep</button>
+      <button class="filter-btn"
+              hx-get="/dashboard/partials/grid"
+              hx-target="#photo-grid-area"
+              hx-swap="innerHTML"
+              hx-vals='{"classification": "duplicate"}'
+              onclick="setActiveFilter(this)">Dupes</button>
+
+      <div class="filter-spacer"></div>
+
+      <select class="sort-select" id="sort-select"
+              hx-get="/dashboard/partials/grid"
+              hx-target="#photo-grid-area"
+              hx-swap="innerHTML"
+              hx-include="[name='classification']"
+              name="sort_by">
+        <option value="combined_score">Score (worst first)</option>
+        <option value="blur_score">Blur (worst first)</option>
+        <option value="timestamp">Date (oldest first)</option>
+      </select>
+    </div>
+
+    <!-- Photo Grid -->
+    <div id="photo-grid-area">
+      {% include "partials/photo_grid.html" %}
+    </div>
+
+  </div>
+
+  <!-- Photo Detail Modal (injected by HTMX) -->
+  <div id="modal-container"></div>
+
+  <script>
+    function setActiveFilter(btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Keyboard shortcuts for modal
+    document.addEventListener('keydown', function(e) {
+      const modal = document.querySelector('.modal-backdrop');
+      if (!modal) return;
+
+      const mediaKey = modal.dataset.mediaKey;
+      if (!mediaKey) return;
+
+      if (e.key === 'Escape') {
+        modal.remove();
+      } else if (e.key === 'd' || e.key === 'D') {
+        overrideDecision(mediaKey, 'delete');
+      } else if (e.key === 'm' || e.key === 'M') {
+        // Maybe = remove override
+      } else if (e.key === 'k' || e.key === 'K') {
+        overrideDecision(mediaKey, 'keep');
+      }
+    });
+
+    function openPhotoDetail(mediaKey) {
+      htmx.ajax('GET', `/dashboard/photo/${mediaKey}`, {
+        target: '#modal-container',
+        swap: 'innerHTML'
+      });
+    }
+
+    function closeModal() {
+      document.querySelector('.modal-backdrop')?.remove();
+    }
+
+    function overrideDecision(mediaKey, classification) {
+      fetch(`/api/photo/${mediaKey}/override`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classification })
+      }).then(() => {
+        // Trigger stats refresh
+        htmx.trigger(document.body, 'photoUpdated');
+        // Update stamp in grid
+        const card = document.querySelector(`[data-media-key="${mediaKey}"]`);
+        if (card) {
+          const stamp = card.querySelector('.stamp');
+          if (stamp) {
+            stamp.className = `stamp stamp--${classification} stamped`;
+            stamp.textContent = classification === 'delete' ? '✕' : classification === 'keep' ? '✓' : '?';
+          }
+        }
+        // Update modal buttons
+        document.querySelectorAll('.decision-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.decision-btn--${classification}`)?.classList.add('active');
+      });
+    }
+  </script>
+</body>
+</html>

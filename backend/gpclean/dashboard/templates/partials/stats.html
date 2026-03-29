@@ -1,0 +1,41 @@
+<div class="stats-row">
+  <div class="stat-card stat-card--delete"
+       hx-get="/dashboard/partials/grid"
+       hx-target="#photo-grid-area"
+       hx-swap="innerHTML"
+       hx-vals='{"classification": "delete"}'>
+    <div class="stat-number">{{ "{:,}".format(stats.delete) }}</div>
+    <div class="stat-label">Delete</div>
+    <div class="stat-bar" style="width: {{ (stats.delete / max(stats.total, 1) * 100)|round }}%"></div>
+  </div>
+
+  <div class="stat-card stat-card--maybe"
+       hx-get="/dashboard/partials/grid"
+       hx-target="#photo-grid-area"
+       hx-swap="innerHTML"
+       hx-vals='{"classification": "maybe"}'>
+    <div class="stat-number">{{ "{:,}".format(stats.maybe) }}</div>
+    <div class="stat-label">Maybe</div>
+    <div class="stat-bar" style="width: {{ (stats.maybe / max(stats.total, 1) * 100)|round }}%"></div>
+  </div>
+
+  <div class="stat-card stat-card--keep"
+       hx-get="/dashboard/partials/grid"
+       hx-target="#photo-grid-area"
+       hx-swap="innerHTML"
+       hx-vals='{"classification": "keep"}'>
+    <div class="stat-number">{{ "{:,}".format(stats.keep) }}</div>
+    <div class="stat-label">Keep</div>
+    <div class="stat-bar" style="width: {{ (stats.keep / max(stats.total, 1) * 100)|round }}%"></div>
+  </div>
+
+  <div class="stat-card stat-card--duplicate"
+       hx-get="/dashboard/partials/grid"
+       hx-target="#photo-grid-area"
+       hx-swap="innerHTML"
+       hx-vals='{"classification": "duplicate"}'>
+    <div class="stat-number">{{ "{:,}".format(stats.duplicate) }}</div>
+    <div class="stat-label">Duplicates</div>
+    <div class="stat-bar" style="width: {{ (stats.duplicate / max(stats.total, 1) * 100)|round }}%"></div>
+  </div>
+</div>
